@@ -1,0 +1,205 @@
+{% extends 'tracking/base.html' %}
+
+{% block title %}Live Bus Tracking{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card p-2">
+            <div id="map" style="height: 600px; width: 100%; border-radius: 8px;"></div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card p-4 mb-4">
+            <h4 class="fw-bold mb-3"><i class="fas fa-route me-2"></i>Find Shortest Path</h4>
+            <div class="mb-3">
+                <label class="form-label small fw-bold">From</label>
+                <select id="start-stop" class="form-select rounded-3">
+                    <option value="">Select Pickup Stop</option>
+                </select>
+            </div>
+            <div class="mb-3">
+                <label class="form-label small fw-bold">To</label>
+                <select id="end-stop" class="form-select rounded-3">
+                    <option value="">Select Destination</option>
+                </select>
+            </div>
+            <button id="calculate-path" class="btn btn-primary w-100 rounded-pill">Find Route</button>
+            <div id="path-results" class="mt-4 hidden p-3 bg-light rounded-4 shadow-sm">
+                <h6 class="fw-bold text-primary mb-3">
+                    <i class="fas fa-microchip me-2"></i>Algorithm Calculation Result
+                </h6>
+                <div class="row text-center mb-3">
+                    <div class="col-4">
+                        <small class="text-muted d-block">Distance</small>
+                        <b id="distance-val" class="text-primary">0</b> <small>km</small>
+                    </div>
+                    <div class="col-4 border-start border-end">
+                        <small class="text-muted d-block">Est. Time</small>
+                        <b id="time-val" class="text-primary">0</b> <small>min</small>
+                    </div>
+                    <div class="col-4">
+                        <small class="text-muted d-block">Algorithm</small>
+                        <span class="badge bg-indigo text-white" style="font-size: 10px;">Dijkstra</span>
+                    </div>
+                </div>
+                <div class="small fw-bold mb-2">Shortest Path Sequence:</div>
+                <div id="path-list" class="list-group list-group-flush border-top"></div>
+            </div>
+        </div>
+
+        <div class="card p-4">
+            <h4 class="fw-bold mb-3"><i class="fas fa-bus-alt me-2"></i>Nearby Buses</h4>
+            <div id="bus-list" class="list-group list-group-flush">
+                <p class="text-muted small">Loading live data...</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Leaflet.js - Free, no API key required -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+    let map, markers = {}, pathPolyline;
+
+    // Initialize Leaflet Map - centered on Tamil Nadu
+    map = L.map('map').setView([13.0827, 80.2707], 8); // Chennai, Tamil Nadu
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    const busIcon = L.icon({
+        iconUrl: 'https://cdn-icons-png.flaticon.com/512/3448/3448339.png',
+        iconSize: [40, 40],
+        iconAnchor: [20, 20]
+    });
+
+    // Load stops into dropdowns
+    function loadStops() {
+        fetch('/api/stops/')
+            .then(r => r.json())
+            .then(data => {
+                const startSelect = document.getElementById('start-stop');
+                const endSelect   = document.getElementById('end-stop');
+                data.forEach(stop => {
+                    const opt = document.createElement('option');
+                    opt.value = stop.id;
+                    opt.text  = stop.name;
+                    startSelect.add(opt.cloneNode(true));
+                    endSelect.add(opt);
+                });
+            })
+            .catch(() => console.warn('Stops API not available yet.'));
+    }
+
+    // Poll bus locations every 5 seconds
+    function updateBusLocations() {
+        fetch('{% url "bus_api" %}')
+            .then(response => response.json())
+            .then(data => {
+                const busList = document.getElementById('bus-list');
+                busList.innerHTML = '';
+
+                if (data.length === 0) {
+                    busList.innerHTML = '<p class="text-muted small">No active buses at the moment.</p>';
+                    return;
+                }
+
+                let firstBus = null;
+                data.forEach(bus => {
+                    const lat = parseFloat(bus.current_lat);
+                    const lng = parseFloat(bus.current_lon);
+                    if (isNaN(lat) || isNaN(lng)) return;
+
+                    const latlng = [lat, lng];
+                    if (!firstBus) firstBus = latlng;
+
+                    if (markers[bus.id]) {
+                        markers[bus.id].setLatLng(latlng);
+                    } else {
+                        markers[bus.id] = L.marker(latlng, { icon: busIcon })
+                            .addTo(map)
+                            .bindPopup(`<b>Bus #${bus.bus_number}</b><br>${bus.current_route__name || 'No Route'}`);
+                    }
+
+                    const item = document.createElement('div');
+                    item.className = 'list-group-item px-0 py-3 d-flex align-items-center';
+                    item.innerHTML = `
+                        <div class="bg-primary text-white rounded-circle p-2 me-3" style="width:40px;height:40px;display:grid;place-items:center;">
+                            <i class="fas fa-bus"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold">Bus #${bus.bus_number}</div>
+                            <div class="small text-muted">${bus.current_route__name || 'No Route'} | ${bus.speed} km/h</div>
+                        </div>
+                        <div class="ms-auto">
+                            <span class="badge bg-success rounded-pill">Live</span>
+                        </div>
+                    `;
+                    busList.appendChild(item);
+                });
+
+                if (firstBus) map.setView(firstBus, 13);
+            })
+            .catch(() => {
+                document.getElementById('bus-list').innerHTML = '<p class="text-muted small">Could not fetch bus data.</p>';
+            });
+    }
+
+    // Shortest path calculation
+    document.getElementById('calculate-path').addEventListener('click', () => {
+        const start = document.getElementById('start-stop').value;
+        const end   = document.getElementById('end-stop').value;
+
+        if (!start || !end) {
+            alert('Please select both start and end stops.');
+            return;
+        }
+
+        fetch(`{% url "shortest_path_api" %}?start=${start}&end=${end}`)
+            .then(r => r.json())
+            .then(data => {
+                if (data.error) { alert(data.error); return; }
+
+                const pathList = document.getElementById('path-list');
+                pathList.innerHTML = '';
+                const dist = data.distance;
+                document.getElementById('distance-val').innerText = dist.toFixed(2);
+                document.getElementById('time-val').innerText = Math.round((dist / 30) * 60); // 30km/h avg speed
+                document.getElementById('path-results').classList.remove('hidden');
+
+                const pathCoords = [];
+                data.path.forEach(stop => {
+                    pathCoords.push([stop.lat, stop.lng]);
+                    const div = document.createElement('div');
+                    div.className = 'list-group-item border-0 small py-2 d-flex align-items-center';
+                    div.innerHTML = `<i class="fas fa-circle text-primary me-2" style="font-size:8px;"></i> ${stop.name}`;
+                    pathList.appendChild(div);
+                });
+
+                if (pathPolyline) map.removeLayer(pathPolyline);
+                pathPolyline = L.polyline(pathCoords, {
+                    color: '#3498db',
+                    weight: 4,
+                    opacity: 1.0
+                }).addTo(map);
+
+                if (pathCoords.length > 0) map.fitBounds(pathPolyline.getBounds());
+            });
+    });
+
+    // Boot up
+    loadStops();
+    updateBusLocations();
+    setInterval(updateBusLocations, 5000);
+</script>
+<style>
+    .hidden { display: none; }
+</style>
+{% endblock %}
+

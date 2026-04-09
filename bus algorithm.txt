@@ -1,0 +1,107 @@
+1. Shortest Path Algorithm (Dijkstra)
+
+👉 Purpose:
+Finds the best (shortest/fastest) route between bus stops.
+
+👉 How it works:
+
+Treats all bus stops as nodes and routes as edges
+Calculates total distance/time for all possible paths
+Chooses the minimum one
+
+👉 Example:
+A → B → D = 12 mins
+A → C → D = 8 mins ✅ (chosen)
+
+👉 Used for:
+
+Route optimization
+Travel time reduction
+🔷 2. Real-Time Tracking Algorithm
+
+👉 Purpose:
+Tracks the live location of buses.
+
+👉 How it works:
+
+Bus sends latitude & longitude
+Server updates location continuously
+Displayed on map using Google Maps
+
+👉 Flow:
+Bus → Server → Database → User Map
+
+👉 Result:
+Users can see live bus movement
+
+🔷 3. ETA (Estimated Time of Arrival) Calculation
+
+👉 Purpose:
+Predicts when the bus will reach a stop
+
+👉 Basic formula idea:
+Time = Distance / Speed
+
+👉 Example:
+
+Distance = 10 km
+Speed = 20 km/h
+→ ETA = 30 minutes
+
+👉 Also considers:
+
+Traffic
+Stops in between
+🔷 4. Notification Algorithm
+
+👉 Purpose:
+Sends alerts to users
+
+👉 Triggers:
+
+Bus is near
+Bus delayed
+Route changed
+
+👉 Example logic:
+
+Distance < 1 km → “Arriving soon”
+Delay detected → “Bus delayed”
+
+👉 Used for:
+Better user experience and planning
+
+🔷 5. Route & Schedule Management Algorithm
+
+👉 Used by Admin
+
+👉 Functions:
+
+Add/Edit routes
+Manage bus stops
+Update schedules
+
+👉 Concept used:
+
+Graph structure (nodes = stops, edges = routes)
+🔷 6. Traffic Analysis Algorithm
+
+👉 Purpose:
+Improves system efficiency using past data
+
+👉 Analyzes:
+
+Peak traffic times
+Slow routes
+
+👉 Helps to:
+
+Suggest better routes
+Reduce waiting time
+🔷 🔄 Overall System Flow
+Bus sends GPS data
+Server stores and updates it
+Algorithm calculates shortest route
+ETA is generated
+User sees live location
+Notifications are sent

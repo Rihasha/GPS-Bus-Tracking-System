@@ -1,0 +1,742 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font-sans);}
+
+.screen{display:none;}
+.screen.active{display:block;}
+
+/* LOGIN */
+.login-wrap{min-height:580px;display:flex;align-items:center;justify-content:center;background:var(--color-background-tertiary);border-radius:var(--border-radius-lg);}
+.login-box{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:2.5rem 2rem;width:340px;text-align:center;}
+.login-logo{font-size:32px;font-weight:500;color:var(--color-text-primary);letter-spacing:-1px;margin-bottom:4px;}
+.login-sub{font-size:13px;color:var(--color-text-secondary);margin-bottom:2rem;}
+.login-box input{width:100%;margin-bottom:12px;padding:10px 14px;font-size:15px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans);}
+.login-btn{width:100%;padding:11px;font-size:15px;font-weight:500;background:var(--color-background-info);color:var(--color-text-info);border:none;border-radius:var(--border-radius-md);cursor:pointer;font-family:var(--font-sans);}
+.login-btn:hover{opacity:0.88;}
+.login-err{color:var(--color-text-danger);font-size:13px;margin-top:8px;min-height:18px;}
+
+/* APP SHELL */
+.app{display:flex;flex-direction:column;min-height:600px;background:var(--color-background-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;}
+.topbar{background:var(--color-background-primary);border-bottom:0.5px solid var(--color-border-tertiary);padding:12px 1.5rem;display:flex;align-items:center;justify-content:space-between;}
+.topbar-title{font-size:20px;font-weight:500;color:var(--color-text-primary);}
+.topbar-right{display:flex;align-items:center;gap:12px;}
+.topbar-user{font-size:13px;color:var(--color-text-secondary);}
+.back-btn{background:transparent;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:5px 12px;font-size:12px;cursor:pointer;color:var(--color-text-primary);font-family:var(--font-sans);}
+.back-btn:hover{background:var(--color-background-secondary);}
+.logout-btn{background:transparent;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:5px 12px;font-size:12px;cursor:pointer;color:var(--color-text-danger);font-family:var(--font-sans);}
+
+.main-content{flex:1;padding:1.5rem;}
+.page{display:none;}
+.page.active{display:block;}
+
+/* HOME TILES */
+.greeting{font-size:22px;font-weight:500;color:var(--color-text-primary);margin-bottom:6px;}
+.greeting-sub{font-size:14px;color:var(--color-text-secondary);margin-bottom:1.5rem;}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;}
+.tile{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.5rem 1rem;cursor:pointer;text-align:center;transition:border-color 0.15s;}
+.tile:hover{border-color:var(--color-border-info);}
+.tile-icon{font-size:28px;margin-bottom:10px;}
+.tile-num{font-size:11px;font-weight:500;color:var(--color-text-tertiary);margin-bottom:4px;}
+.tile-name{font-size:14px;font-weight:500;color:var(--color-text-primary);margin-bottom:4px;}
+.tile-desc{font-size:11px;color:var(--color-text-secondary);}
+
+/* GENERIC PAGE STYLES */
+.page-title{font-size:20px;font-weight:500;color:var(--color-text-primary);margin-bottom:1.25rem;}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem;}
+.card-title{font-size:15px;font-weight:500;color:var(--color-text-primary);margin-bottom:1rem;}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:1.25rem;}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:1rem;}
+.metric-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:4px;}
+.metric-value{font-size:22px;font-weight:500;color:var(--color-text-primary);}
+.metric-value.g{color:var(--color-text-success);}
+.metric-value.r{color:var(--color-text-danger);}
+.metric-value.b{color:var(--color-text-info);}
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+.fg label{font-size:13px;color:var(--color-text-secondary);font-weight:500;}
+.fg input,.fg select,.fg textarea{padding:9px 12px;font-size:14px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans);}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+.btn-p{background:var(--color-background-info);color:var(--color-text-info);border:none;border-radius:var(--border-radius-md);padding:10px 20px;font-size:14px;font-weight:500;cursor:pointer;font-family:var(--font-sans);}
+.btn-p:hover{opacity:0.88;}
+.btn-s{background:var(--color-background-success);color:var(--color-text-success);border:none;border-radius:var(--border-radius-md);padding:10px 20px;font-size:14px;font-weight:500;cursor:pointer;font-family:var(--font-sans);}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;color:var(--color-text-secondary);font-weight:500;padding:7px 8px;border-bottom:0.5px solid var(--color-border-tertiary);}
+td{padding:8px 8px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);}
+tr:last-child td{border-bottom:none;}
+.badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:500;}
+.b-g{background:var(--color-background-success);color:var(--color-text-success);}
+.b-a{background:var(--color-background-warning);color:var(--color-text-warning);}
+.b-r{background:var(--color-background-danger);color:var(--color-text-danger);}
+.b-b{background:var(--color-background-info);color:var(--color-text-info);}
+.divider{border:none;border-top:0.5px solid var(--color-border-tertiary);margin:1rem 0;}
+
+/* CALCULATOR */
+.calc{background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:1.25rem;}
+.calc-display{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:12px 16px;text-align:right;font-size:22px;font-weight:500;color:var(--color-text-primary);margin-bottom:10px;min-height:52px;word-break:break-all;}
+.calc-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;}
+.cb{padding:12px;font-size:15px;font-weight:500;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);cursor:pointer;background:var(--color-background-primary);color:var(--color-text-primary);font-family:var(--font-sans);}
+.cb:hover{background:var(--color-background-secondary);}
+.cb.op{background:var(--color-background-info);color:var(--color-text-info);border-color:transparent;}
+.cb.eq{background:var(--color-background-success);color:var(--color-text-success);border-color:transparent;}
+.cb.cl{background:var(--color-background-danger);color:var(--color-text-danger);border-color:transparent;}
+
+.pbar{background:var(--color-background-secondary);border-radius:10px;height:8px;overflow:hidden;margin-top:5px;}
+.pfill{height:100%;border-radius:10px;background:var(--color-background-info);}
+.pfill.low{background:var(--color-background-danger);}
+.pfill.med{background:var(--color-background-warning);}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.pl-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:14px;}
+.pl-row:last-child{border-bottom:none;}
+.pl-label{color:var(--color-text-secondary);}
+.pl-val{font-weight:500;color:var(--color-text-primary);}
+.pl-val.g{color:var(--color-text-success);}
+.pl-val.r{color:var(--color-text-danger);}
+</style>
+
+<!-- LOGIN SCREEN -->
+<div class="screen active" id="s-login">
+  <div class="login-wrap">
+    <div class="login-box">
+      <div class="login-logo">Netso</div>
+      <div class="login-sub">Fishing nets business manager</div>
+      <input type="text" id="login-user" placeholder="Username" value="" />
+      <input type="password" id="login-pass" placeholder="Password" value="" />
+      <button class="login-btn" onclick="doLogin()">Log in</button>
+      <div class="login-err" id="login-err"></div>
+      
+    </div>
+  </div>
+</div>
+
+<!-- APP SCREEN -->
+<div class="screen" id="s-app">
+  <div class="app">
+    <div class="topbar">
+      <div class="topbar-title"  style="font-size: 30px; font-family: fantasy;" id="topbar-title">Netso</div>
+      <div class="topbar-right">
+        <span class="topbar-user" id="topbar-user"></span>
+        <button class="back-btn" id="back-btn" onclick="goHome()" style="display:none;">&#8592; Home</button>
+        <button class="logout-btn" onclick="doLogout()">Log out</button>
+      </div>
+    </div>
+    <div class="main-content">
+
+      <!-- HOME -->
+      <div class="page active" id="page-home">
+        <div class="greeting" id="home-greeting">Hi Jayaraj!</div>
+        <div class="greeting-sub">Welcome to Netso. What would you like to manage today?</div>
+        <div class="tiles">
+          <div class="tile" onclick="goPage('sales')">
+            <div class="tile-icon">&#128200;</div>
+            <div class="tile-num">1</div>
+            <div class="tile-name">Sales</div>
+            <div class="tile-desc">Monthly sales & records</div>
+          </div>
+          <div class="tile" onclick="goPage('employees')">
+            <div class="tile-icon">&#128100;</div>
+            <div class="tile-name">Employees</div>
+            <div class="tile-desc">Salary, bonus & advance</div>
+          </div>
+          <div class="tile" onclick="goPage('payments')">
+            <div class="tile-icon">&#128179;</div>
+            <div class="tile-num">3</div>
+            <div class="tile-name">Payments</div>
+            <div class="tile-desc">Payment & pending details</div>
+          </div>
+          <div class="tile" onclick="goPage('stock')">
+            <div class="tile-icon">&#128230;</div>
+            <div class="tile-num">4</div>
+            <div class="tile-name">Stock</div>
+            <div class="tile-desc">Ropes, floats, nets, weights</div>
+          </div>
+          <div class="tile" onclick="goPage('catalogue')">
+            <div class="tile-icon">&#127920;</div>
+            <div class="tile-num">5</div>
+            <div class="tile-name">Net catalogue</div>
+            <div class="tile-desc">Net types & recipes</div>
+          </div>
+          <div class="tile" onclick="goPage('profitloss')">
+            <div class="tile-icon">&#128181;</div>
+            <div class="tile-num">6</div>
+            <div class="tile-name">Profit & Loss</div>
+            <div class="tile-desc">Calculator & summary</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1. SALES -->
+       
+      <div class="page" id="page-sales">
+        <div class="page-title">Sales this month</div>
+        <div class="metrics">
+          <div class="metric"><div class="metric-label">Total sales (Apr)</div><div class="metric-value g">&#8377;1,24,500</div></div>
+          <div class="metric"><div class="metric-label">Orders this month</div><div class="metric-value b">18</div></div>
+          <div class="metric"><div class="metric-label">Pending payments</div><div class="metric-value r">&#8377;12,800</div></div>
+          <div class="metric-value g" id="total-sales">₹0</div>
+                <div class="metric-value b" id="total-orders">0</div>
+                <div class="metric-value r" id="pending-pay">₹0</div>
+
+        </div>
+        <div class="card">
+          <div class="card-title">Record new sale</div>
+          <div class="g2">
+            <div class="fg"><label>Customer name</label><input type="text" placeholder="Customer name" /></div>
+            <div class="fg"><label>Phone number</label><input type="text" placeholder="Phone" /></div>
+            <div class="fg"><label>Net type sold</label>
+              <select id="s-net" onchange="sFill()">
+                <option value="">-- Select net --</option>
+                <option value="4200"> Saala valai — &#8377;4,200</option>
+                <option value="2800">Kanava Valai— &#8377;2,800</option>
+                <option value="8500"> Pavadai valai — &#8377;8,500</option>
+                <option value="22000">Korutha Maal — &#8377;22,000</option>
+                <option value="35000">kicha mucha valai — &#8377;35,000</option>
+                <option value="12000">ayalai valai — &#8377;12,000</option>
+              </select>
+            </div>
+            <div class="fg"><label>Quantity</label><input type="number" id="s-qty" value="1" min="1" onchange="sCalc()" /></div>
+            <div class="fg"><label>Unit price (&#8377;)</label><input type="number" id="s-price" placeholder="0" onchange="sCalc()" /></div>
+            <div class="fg"><label>Total amount (&#8377;)</label><input type="number" id="s-total" readonly style="background:var(--color-background-secondary);" /></div>
+            <div class="fg"><label>Payment mode</label>
+              <select><option>Cash</option><option>UPI</option><option>Bank transfer</option><option>Credit (pending)</option></select>
+            </div>
+            <div class="fg"><label>Date</label><input type="date" /></div>
+          </div>
+            <button class="btn-p" onclick="saveSale()">Save sale</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Recent sales</div>
+          <table id="sales-table">
+<thead>
+<tr>
+<th>Date</th>
+<th>Customer</th>
+<th>Net</th>
+<th>Qty</th>
+<th>Amount</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="sales-body">
+</tbody>
+</table>
+        </div>
+      </div>
+
+      <!-- 2. EMPLOYEES -->
+      <div class="page" id="page-employees">
+        <div class="page-title">Employee details</div>
+
+        <div class="card">
+          <div class="card-title">Add / edit employee</div>
+          <div class="g2">
+            <div class="fg"><label>Full name</label><input type="text" placeholder="Worker name" /></div>
+            <div class="fg"><label>Phone</label><input type="text" placeholder="Phone" /></div>
+            
+          </div>
+        <button class="btn-p" onclick="saveEmployee()">Save employee</button>
+        </div>
+        
+        <div class="card">
+          <div class="card-title">Payment  & Works</div>
+          <div class="g3" style="margin-bottom:12px;">
+            <div class="fg"><label>Employee</label>
+
+
+</div>
+        
+            <div class="fg"><label>Advance paid (&#8377;)</label><input type="number" placeholder="0" /></div>
+          </div>
+          <button class="btn-s">Mark as paid</button>
+        </div>
+        
+        <div class="card">
+          <div class="card-title">Employee list</div>
+          <table>
+  <tr>
+    <th>Name</th>
+    
+    <th>Salary</th>
+  </tr>
+  <tbody id="employee-body"></tbody>
+</table>
+          <div style="margin-top:10px;font-size:13px;color:var(--color-text-secondary);">Total salary: <strong style="color:var(--color-text-primary);">&#8377;71,000</strong> &nbsp;|&nbsp; Total bonus: &#8377;1,500 &nbsp;|&nbsp; Advance out: &#8377;3,000</div>
+        </div>
+      </div>
+
+      <!-- 3. PAYMENTS -->
+      <div class="page" id="page-payments">
+        <div class="page-title">Payment details</div>
+        <div class="metrics">
+          <div class="metric"><div class="metric-label">Received (Apr)</div><div class="metric-value g">&#8377;1,11,700</div></div>
+          <div class="metric"><div class="metric-label">Pending from customers</div><div class="metric-value r">&#8377;12,800</div></div>
+          <div class="metric"><div class="metric-label">Payments made</div><div class="metric-value b">&#8377;84,500</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Record a payment received</div>
+          <div class="g2">
+            <div class="fg"><label>Customer name</label><input type="text" placeholder="Customer name" /></div>
+            <div class="fg"><label>Amount (&#8377;)</label><input type="number" placeholder="0" /></div>
+            <div class="fg"><label>Payment mode</label>
+              <select><option>Cash</option><option>UPI</option><option>Bank transfer</option></select>
+            </div>
+            <div class="fg"><label>Date & time</label><input type="datetime-local" /></div>
+            <div class="fg"><label>Notes</label><input type="text" placeholder="e.g. for Cast net order" /></div>
+          </div>
+          <button class="btn-p" onclick="savePayment()">Save payment</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Pending payments (customers owe us)</div>
+          <table>
+            <tr><th>Customer</th><th>For</th><th>Amount</th><th>Due since</th><th>Status</th></tr>
+            <tr><td>Arjun V.</td><td>Cast net 6ft ×2</td><td>&#8377;5,600</td><td>04 Apr</td><td><span class="badge b-a">Pending</span></td></tr>
+            <tr><td>Selvam Fisheries</td><td>Gill net 50m</td><td>&#8377;7,200</td><td>28 Mar</td><td><span class="badge b-r">Overdue</span></td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title">Payment history</div>
+          <table>
+            </table>
+        </div>
+      </div>
+
+      <!-- 4. STOCK -->
+      <div class="page" id="page-stock">
+        <div class="page-title">Stock details</div>
+        <div class="card">
+          <div class="card-title">Add stock</div>
+          <div class="g3">
+            <div class="fg"><label>Material</label>
+              <select><option>Nylon rope</option><option>HDPE rope</option><option>PP rope</option><option>Net mesh</option><option>Round float</option><option>Oval float</option><option>Cylinder float</option><option>Lead weight (bronze)</option><option>Stone weight</option><option>Iron sinker</option></select>
+            </div>
+            <div class="fg"><label>Quantity</label><input type="number" placeholder="0" /></div>
+            <div class="fg"><label>Cost paid (&#8377;)</label><input type="number" placeholder="0" /></div>
+          </div>
+          <button class="btn-p">Add to stock</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Current stock levels</div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <div>
+              <div style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">Ropes</div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div><div style="display:flex;justify-content:space-between;font-size:13px;"><span>Nylon rope</span><span style="color:var(--color-text-secondary)">320 m</span></div><div class="pbar"><div class="pfill" style="width:64%"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:13px;"><span>HDPE rope</span><span style="color:var(--color-text-secondary)">180 m</span></div><div class="pbar"><div class="pfill med" style="width:45%"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:13px;"><span>PP rope</span><span style="color:var(--color-text-secondary)">60 m</span></div><div class="pbar"><div class="pfill low" style="width:15%"></div></div></div>
+              </div>
+            </div>
+            <hr class="divider" />
+            <div>
+              <div style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">Net mesh</div>
+              <div><div style="display:flex;justify-content:space-between;font-size:13px;"><span>Net mesh</span><span style="color:var(--color-text-secondary)">80 m²</span></div><div class="pbar"><div class="pfill low" style="width:16%"></div></div></div>
+            </div>
+            <hr class="divider" />
+            <div>
+              <div style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">Floats</div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div><div style="display:flex;justify-content:space-between;font-size:13px;"><span>Round float</span><span style="color:var(--color-text-secondary)">210 pcs</span></div><div class="pbar"><div class="pfill" style="width:70%"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:13px;"><span>Oval float</span><span style="color:var(--color-text-secondary)">40 pcs</span></div><div class="pbar"><div class="pfill low" style="width:20%"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:13px;"><span>Cylinder float</span><span style="color:var(--color-text-secondary)">95 pcs</span></div><div class="pbar"><div class="pfill" style="width:48%"></div></div></div>
+              </div>
+            </div>
+            <hr class="divider" />
+            <div>
+              <div style="font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">Bronze / lead weights</div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div><div style="display:flex;justify-content:space-between;font-size:13px;"><span>Lead weight (bronze)</span><span style="color:var(--color-text-secondary)">45 kg</span></div><div class="pbar"><div class="pfill low" style="width:22%"></div></div></div>
+                <div><div style="display:flex;justify-content:space-between;font-size:13px;"><span>Stone weight</span><span style="color:var(--color-text-secondary)">120 kg</span></div><div class="pbar"><div class="pfill" style="width:60%"></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. NET CATALOGUE -->
+      <div class="page" id="page-catalogue">
+        <div class="page-title">Net catalogue</div>
+        <div class="card">
+          <div class="card-title">Add net type</div>
+          <div class="g2">
+            <div class="fg"><label>Net name</label><input type="text" placeholder="e.g. Cast net 12ft" /></div>
+            <div class="fg"><label>Category</label>
+              <select><option>Cast net</option><option>Gill net</option><option>Trawl net</option><option>Purse seine</option><option>Shore seine</option><option>Trap net</option></select>
+            </div>
+            <div class="fg"><label>Size / spec</label><input type="text" placeholder="e.g. 10ft dia" /></div>
+            <div class="fg"><label>Selling price (&#8377;)</label><input type="number" placeholder="0" /></div>
+          </div>
+          <div style="font-size:13px;font-weight:500;color:var(--color-text-primary);margin:10px 0 8px;">Materials needed per 1 net</div>
+          <div class="g3">
+            <div class="fg"><label>Rope type</label><select><option>Nylon rope</option><option>HDPE rope</option><option>PP rope</option></select></div>
+            <div class="fg"><label>Rope (m)</label><input type="number" placeholder="0" /></div>
+            <div class="fg"><label>Net mesh (m²)</label><input type="number" placeholder="0" /></div>
+            <div class="fg"><label>Float type</label><select><option>Round float</option><option>Oval float</option><option>Cylinder float</option></select></div>
+            <div class="fg"><label>Float qty</label><input type="number" placeholder="0" /></div>
+            <div class="fg"><label>Weight type</label><select><option>Lead (bronze)</option><option>Stone weight</option><option>Iron sinker</option></select></div>
+            <div class="fg"><label>Weight (kg)</label><input type="number" placeholder="0" /></div>
+          </div>
+          <button class="btn-p">Save net type</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Net types saved</div>
+         
+       
+        <table id="sales-table">
+<thead>
+<tr>
+<th>Date</th>
+<th>Customer</th>
+<th>Net</th>
+<th>Qty</th>
+<th>Amount</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="sales-body">
+</tbody>
+</table>
+        </div>
+    </div>
+
+    <!-- 6. PROFIT & LOSS -->
+    <div class="page" id="page-profitloss">
+        <div class="page-title">Profit & loss</div>
+        <div class="two-col">
+        <div>
+            <div class="card">
+            <div class="card-title">This month summary</div>
+            <div class="pl-row"><span class="pl-label">Total sales</span><span class="pl-val g">&#8377;1,24,500</span></div>
+            <div class="pl-row"><span class="pl-label">Raw material cost</span><span class="pl-val r">&#8377;38,200</span></div>
+            <div class="pl-row"><span class="pl-label">Total salary paid</span><span class="pl-val r">&#8377;51,000</span></div>
+            <div class="pl-row"><span class="pl-label">Bonus paid</span><span class="pl-val r">&#8377;1,500</span></div>
+            <div class="pl-row"><span class="pl-label">Other expenses</span><span class="pl-val r">&#8377;3,000</span></div>
+            <div style="border-top:1.5px solid var(--color-border-secondary);margin-top:8px;padding-top:10px;display:flex;justify-content:space-between;font-size:16px;font-weight:500;">
+                <span style="color:var(--color-text-primary);">Net profit</span>
+                <span style="color:var(--color-text-success);">&#8377;30,800</span>
+            </div>
+            </div>
+            <div class="card">
+              <div class="card-title">Add expense</div>
+              <div class="fg"><label>Expense type</label>
+                <select><option>Raw material</option><option>Transport</option><option>Electricity</option><option>Rent</option><option>Other</option></select>
+              </div>
+              <div class="fg"><label>Amount (&#8377;)</label><input type="number" placeholder="0" /></div>
+              <div class="fg"><label>Date</label><input type="date" /></div>
+              <div class="fg"><label>Note</label><input type="text" placeholder="Description" /></div>
+              <button class="btn-p" onclick="saveExpense()">Save expense</button>
+            </div>
+          </div>
+          <div>
+            <div class="card">
+              <div class="card-title">Inbuilt calculator</div>
+              <div class="calc">
+                <div class="calc-display" id="calc-display">0</div>
+                <div class="calc-btns">
+                  <button class="cb cl" onclick="cAC()">AC</button>
+                  <button class="cb cl" onclick="cDel()">&#9003;</button>
+                  <button class="cb op" onclick="cOp('%')">%</button>
+                  <button class="cb op" onclick="cOp('/')">&#247;</button>
+                  <button class="cb" onclick="cNum('7')">7</button>
+                  <button class="cb" onclick="cNum('8')">8</button>
+                  <button class="cb" onclick="cNum('9')">9</button>
+                  <button class="cb op" onclick="cOp('*')">&#215;</button>
+                  <button class="cb" onclick="cNum('4')">4</button>
+                  <button class="cb" onclick="cNum('5')">5</button>
+                  <button class="cb" onclick="cNum('6')">6</button>
+                  <button class="cb op" onclick="cOp('-')">&#8722;</button>
+                  <button class="cb" onclick="cNum('1')">1</button>
+                  <button class="cb" onclick="cNum('2')">2</button>
+                  <button class="cb" onclick="cNum('3')">3</button>
+                  <button class="cb op" onclick="cOp('+')">+</button>
+                  <button class="cb" onclick="cNum('0')" style="grid-column:span 2;">0</button>
+                  <button class="cb" onclick="cDot()">.</button>
+                  <button class="cb eq" onclick="cEq()">=</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+
+function saveSale(){
+  const customer = document.querySelector('input[placeholder="Customer name"]').value;
+  const product = document.getElementById('s-net').value;
+  const quantity = document.getElementById('s-qty').value;
+  const total = document.getElementById('s-total').value;
+  const date = document.querySelector('input[type="date"]').value;
+
+  const paymentMode = document.querySelector('select').value;
+  const status = (paymentMode === "Credit (pending)") ? "Pending" : "Paid";
+
+  fetch('/add_sale',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({customer,product,quantity,total,status,date})
+  })
+  .then(()=>{ alert("Saved ✅"); loadSales(); loadDashboard(); });
+}
+
+function doLogin(){
+  const user = document.getElementById('login-user').value.toLowerCase();
+  const pass = document.getElementById('login-pass').value;
+
+  const users = ["rihasha","premila","jeyaraj"];
+
+  if(users.includes(user) && pass === "netso123"){
+    document.getElementById('s-login').classList.remove('active');
+    document.getElementById('s-app').classList.add('active');
+  }else{
+    document.getElementById('login-err').innerText = "Invalid login ❌";
+  }
+}
+
+function doLogout(){
+  document.getElementById('login-pass').value='';
+  document.getElementById('login-err').textContent='';
+  document.getElementById('s-app').classList.remove('active');
+  document.getElementById('s-login').classList.add('active');
+  goHome();
+}
+
+var pageTitles={home:'Netso',sales:'Sales',employees:'Employees',payments:'Payments',stock:'Stock',catalogue:'Net catalogue',profitloss:'Profit & Loss'};
+
+function goPage(id){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.getElementById('page-'+id).classList.add('active');
+  document.getElementById('topbar-title').textContent=pageTitles[id]||'Netso';
+  document.getElementById('back-btn').style.display='inline-block';
+}
+
+function goHome(){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.getElementById('page-home').classList.add('active');
+  document.getElementById('topbar-title').textContent='Netso';
+  document.getElementById('back-btn').style.display='none';
+}
+
+function sFill(){
+  var v=document.getElementById('s-net').value;
+  document.getElementById('s-price').value=v||'';
+  sCalc();
+}
+function sCalc(){
+  var p=parseFloat(document.getElementById('s-price').value)||0;
+  var q=parseInt(document.getElementById('s-qty').value)||1;
+  document.getElementById('s-total').value=Math.round(p*q);
+}
+
+var cExpr='',cResult=false;
+function cDisp(v){document.getElementById('calc-display').textContent=v;}
+function cNum(n){
+  if(cResult){cExpr='';cResult=false;}
+  if(cExpr==='0')cExpr='';
+  cExpr+=n;cDisp(cExpr);
+}
+function cOp(op){
+  cResult=false;
+  var last=cExpr.slice(-1);
+  if(['+','-','*','/','%'].includes(last))cExpr=cExpr.slice(0,-1);
+  cExpr+=op;cDisp(cExpr);
+}
+function cDot(){
+  if(cResult){cExpr='0';cResult=false;}
+  var parts=cExpr.split(/[\+\-\*\/]/);
+  if(parts[parts.length-1].includes('.'))return;
+  if(!parts[parts.length-1])cExpr+='0';
+  cExpr+='.';cDisp(cExpr);
+}
+function cAC(){cExpr='';cResult=false;cDisp('0');}
+function cDel(){
+  if(cResult){cAC();return;}
+  cExpr=cExpr.slice(0,-1);
+  cDisp(cExpr||'0');
+}
+function cEq(){
+  try{
+    var r=Function('"use strict";return('+cExpr+')')();
+    var disp=parseFloat(r.toFixed(6)).toString();
+    cDisp(disp);
+    cExpr=disp;
+    cResult=true;
+  }catch(e){cDisp('Error');cExpr='';}
+}
+function loadSales() {
+  fetch('/get_sales')
+    .then(res => res.json())
+    .then(data => {
+      const tbody = document.getElementById('sales-body');
+      tbody.innerHTML = '';
+
+      data.forEach(sale => {
+        const row = `
+          <tr>
+            <td>${sale.date}</td>
+            <td>${sale.customer}</td>
+            <td>${sale.product}</td>
+            <td>${sale.quantity}</td>
+            <td>₹${sale.total}</td>
+            <td><span class="badge b-g">${sale.status}</span></td>
+          </tr>
+        `;
+        tbody.innerHTML += row;
+      });
+    });
+}
+
+function loadDashboard(){
+  fetch('/dashboard')
+  .then(res=>res.json())
+  .then(data=>{
+    document.getElementById('total-sales').innerText = "₹"+data.sales;
+    document.getElementById('total-orders').innerText = data.orders;
+    document.getElementById('pending-pay').innerText = "₹"+data.pending;
+  });
+}
+
+function savePayment(){
+  const customer = document.querySelector('#page-payments input').value;
+  const amount = document.querySelector('#page-payments input[type="number"]').value;
+  const date = document.querySelector('#page-payments input[type="datetime-local"]').value;
+
+  fetch('/add_payment',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({customer,amount,date})
+  })
+  .then(()=>{
+    alert("Payment saved ✅");
+    loadDashboard();
+  });
+}
+function loadEmployees(){
+  fetch('/get_employees')
+  .then(res => res.json())
+  .then(data => {
+    const table = document.getElementById('employee-body');
+    table.innerHTML = "";
+
+    data.forEach(emp => {
+      const row = `
+        <tr>
+          <td>${emp.name}</td>
+          <td>${emp.role}</td>
+          <td>₹${emp.salary}</td>
+        </tr>
+      `;
+      table.innerHTML += row;
+    });
+  });
+}
+
+function addWorker(){
+  const name = document.getElementById('worker-name').value;
+
+  fetch('/add_worker',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({name})
+  })
+  .then(()=>{
+    alert("Worker added ✅");
+    loadWorkers();
+  });
+}
+function loadWorkers(){
+  fetch('/get_workers')
+  .then(res=>res.json())
+  .then(data=>{
+
+    const select = document.getElementById('worker-select');
+    const list = document.getElementById('worker-list');
+
+    select.innerHTML = "";
+    list.innerHTML = "";
+
+    data.forEach(w=>{
+      select.innerHTML += `<option value="${w.id}">${w.name}</option>`;
+
+      list.innerHTML += `
+        <li>
+          ${w.name}
+          <button onclick="deleteWorker(${w.id})">❌</button>
+        </li>
+      `;
+    });
+  });
+}
+function deleteWorker(id){
+  fetch('/delete_worker/'+id)
+  .then(()=>{
+    loadWorkers();
+  });
+}
+function saveWork(){
+  const worker_id = document.getElementById('worker-select').value;
+  const work = document.getElementById('work-name').value;
+  const amount = document.getElementById('work-amount').value;
+  const date = document.getElementById('work-date').value;
+
+  fetch('/add_work',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({worker_id,work,amount,date})
+  })
+  .then(()=>{
+    alert("Work saved ✅");
+    loadWork();
+  });
+}
+function loadWork(){
+  fetch('/get_work')
+  .then(res=>res.json())
+  .then(data=>{
+    const table = document.getElementById('work-body');
+    table.innerHTML = "";
+
+    data.forEach(w=>{
+      table.innerHTML += `
+        <tr>
+          <td>${w.name}</td>
+          <td>${w.work}</td>
+          <td>₹${w.amount}</td>
+          <td>${w.date}</td>
+        </tr>
+      `;
+    });
+  });
+}
+function loadProfit(){
+  fetch('/profit')
+  .then(res=>res.json())
+  .then(data=>{
+    console.log(data);
+  });
+}
+function saveExpense(){
+  const type = document.querySelector('#page-profitloss select').value;
+  const amount = document.querySelector('#page-profitloss input[type="number"]').value;
+  const date = document.querySelector('#page-profitloss input[type="date"]').value;
+
+  fetch('/add_expense',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({type,amount,date})
+  })
+  .then(()=>{
+    alert("Expense saved ✅");
+    loadProfit();
+  });
+}
+
+window.onload = function(){
+  loadSales();
+  loadDashboard();
+  loadEmployees();   
+};
+</script>
